@@ -15,7 +15,6 @@ import resourceRoutes from './routes/resource.routes.js';
 import routeRoutes    from './routes/route.routes.js';
 import uploadRoutes   from './routes/upload.routes.js';
 import chatRoutes     from './routes/chat.routes.js';
-import executeRoutes  from './routes/execute.routes.js';
 import graphRoutes    from './routes/graph.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 
@@ -121,7 +120,6 @@ app.use("/api/routes",    routeRoutes);
 app.use("/api/upload",    uploadRoutes);
 // `aiLimiter` se aplica por ruta en chat.routes.js (los GET de historial no lo consumen).
 app.use("/api/chat",      chatRoutes);
-app.use("/api/execute",   executeRoutes);
 app.use("/api/graph",     graphRoutes);
 app.use("/api/analytics", analyticsRoutes);
 

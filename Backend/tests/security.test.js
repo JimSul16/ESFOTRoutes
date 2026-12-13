@@ -17,7 +17,6 @@ jest.unstable_mockModule('../src/services/neo4j.service.js', () => ({
 
 const { escapeHtml, isValidEmail, parseId } = await import('../src/utils/index.js');
 const { renderUnlockAccountForm } = await import('../src/controllers/auth.controller.js');
-const { executeCode } = await import('../src/controllers/execute.controller.js');
 const { register, updateProfile } = await import('../src/controllers/auth.controller.js');
 const { createUser } = await import('../src/controllers/admin.controller.js');
 
@@ -239,37 +238,6 @@ describe('admin createUser — campos académicos obligatorios', () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.payload.error).toContain('carrera');
-  });
-});
-
-describe('executeCode — no resuelve el lenguaje por la cadena de prototipos', () => {
-  test('"constructor" no produce un language undefined en la petición a JDoodle', async () => {
-    const originalFetch = global.fetch;
-    let enviado = null;
-
-    global.fetch = jest.fn(async (_url, options) => {
-      enviado = JSON.parse(options.body);
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({ output: 'hola', statusCode: 200, memory: 1 }),
-      };
-    });
-
-    try {
-      const res = mockRes();
-      await executeCode(
-        { body: { language: 'constructor', code: 'print(1)' } },
-        res
-      );
-
-      expect(res.statusCode).toBe(200);
-      // Antes `languageMap['constructor']` devolvía la función heredada y se
-      // enviaba `language: undefined` a JDoodle.
-      expect(enviado.language).toBe('python3');
-    } finally {
-      global.fetch = originalFetch;
-    }
   });
 });
 

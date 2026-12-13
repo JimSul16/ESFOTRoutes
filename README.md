@@ -18,7 +18,7 @@ La **Plataforma ESFOT** transforma la educación técnica universitaria convirti
 1. **Autodiagnosticarse por Temas (HU-013):** Evaluar sus conocimientos previos del 1 al 5 en materias troncales (*Redes de Computadoras* y *Aplicaciones Web*).
 2. **Generar Rutas Adaptativas (HU-014):** Obtener una secuencia óptima de estudio computada mediante un algoritmo matemático de **orden topológico ponderado** (`graphlib`), el cual respeta dependencias estrictas (`HARD`), desarma ciclos y programa módulos de refuerzo para temas con dificultades (`STRUGGLES_WITH`).
 3. **Tutoría IA con GraphRAG (HU-015):** Interactuar con un Chatbot potenciado por *Google Gemini* (`gemini-3.5-flash`) que recibe el subgrafo local del estudiante (prerrequisitos dominados, conceptos que desbloquea y recursos pedagógicos).
-4. **Prácticas en Vivo y Evaluaciones:** Entorno interactivo con *Monaco Editor*, evaluaciones dinámicas con caché y gamificación reactiva en tiempo real (XP y Nivel).
+4. **Prácticas en Vivo y Evaluaciones:** Evaluaciones dinámicas con caché y gamificación reactiva en tiempo real (XP y Nivel).
 
 ---
 
@@ -41,7 +41,6 @@ graph TD
         DiagModal[SelfDiagnosisModal - HU-013]
         RouteDet[RouteDetails con Badges de Prerrequisitos]
         State[Zustand & Context API]
-        IDE[Monaco Editor]
     end
 
     %% Backend
@@ -57,7 +56,6 @@ graph TD
     subgraph Servicios Externos
         Gemini[Google Gemini API]
         Cloudinary[Cloudinary CDN]
-        JDoodle[JDoodle Compiler]
     end
 
     %% Databases
@@ -81,7 +79,6 @@ graph TD
     
     RouteDet --> Turso
     RouteDet --> Neo4j
-    IDE --> JDoodle
 ```
 
 ---
