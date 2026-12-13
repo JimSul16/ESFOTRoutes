@@ -320,3 +320,84 @@ export const getUserProgress = async (req, res) => {
     res.status(500).json({ error: 'Error al obtener el progreso del usuario.' });
   }
 };
+
+/**
+ * Resuelve el usuario de las rutas de inscripciones. Si no es válido responde
+ * 400 (formato) o 404 (no existe) y devuelve `null`.
+ */
+const resolveEnrollmentUser = async (req, res) => {
+  if (parseId(req.params.id) === null) {
+    res.status(400).json({ error: 'El identificador de usuario no es válido.' });
+    return null;
+  }
+  const userId = await resolveUserIdParam(req.params.id);
+  if (userId === null) {
+    res.status(404).json({ error: 'Usuario no encontrado' });
+  }
+  return userId;
+};
+
+/**
+ * Elimina la inscripción de un estudiante en una ruta y su avance en ella.
+ * DELETE /api/admin/users/:id/enrollments/:routeId
+ *
+ * No borra la ruta ni modifica el XP o el nivel ya ganados.
+ */
+export const deleteUserEnrollment = async (req, res) => {
+  try {
+    const routeId = parseId(req.params.routeId);
+    if (routeId === null) {
+      return res.status(400).json({ error: 'El identificador de ruta no es válido.' });
+    }
+
+    const userId = await resolveEnrollmentUser(req, res);
+    if (userId === null) return;
+
+    const enrollment = await turso.execute({
+      sql: `SELECT id FROM Enrollment WHERE userId = ? AND learningRouteId = ?`,
+      args: [userId, routeId]
+    });
+    if (!enrollment.rows.length) {
+      return res.status(404).json({ error: 'El estudiante no está inscrito en esta ruta.' });
+    }
+
+    // En lote: si algo falla no queda avance huérfano sin inscripción.
+    await turso.batch([
+      {
+        sql: `DELETE FROM ModuleProgress
+              WHERE userId = ? AND moduleId IN (SELECT id FROM Module WHERE routeId = ?)`,
+        args: [userId, routeId]
+      },
+      {
+        sql: `DELETE FROM Enrollment WHERE userId = ? AND learningRouteId = ?`,
+        args: [userId, routeId]
+      }
+    ], 'write');
+
+    res.json({ message: 'Inscripción eliminada correctamente' });
+  } catch (error) {
+    console.error('Error en deleteUserEnrollment:', error);
+    res.status(500).json({ error: 'Error al eliminar la inscripción del estudiante.' });
+  }
+};
+
+/**
+ * Elimina todas las inscripciones de un estudiante y su avance en módulos.
+ * DELETE /api/admin/users/:id/enrollments
+ */
+export const resetUserEnrollments = async (req, res) => {
+  try {
+    const userId = await resolveEnrollmentUser(req, res);
+    if (userId === null) return;
+
+    await turso.batch([
+      { sql: `DELETE FROM ModuleProgress WHERE userId = ?`, args: [userId] },
+      { sql: `DELETE FROM Enrollment WHERE userId = ?`, args: [userId] }
+    ], 'write');
+
+    res.json({ message: 'Todas las inscripciones del estudiante han sido eliminadas' });
+  } catch (error) {
+    console.error('Error en resetUserEnrollments:', error);
+    res.status(500).json({ error: 'Error al eliminar las inscripciones del estudiante.' });
+  }
+};
